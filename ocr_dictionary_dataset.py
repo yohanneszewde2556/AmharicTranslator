@@ -113,10 +113,18 @@ def run_ocr_pipeline(start_page: int = 14, max_pages: int = 1500):
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
         futures = [executor.submit(process_page, task) for task in page_tasks]
         for idx, future in enumerate(concurrent.futures.as_completed(futures)):
-            pairs = future.result()
-            all_pairs.extend(pairs)
-            if (idx + 1) % 50 == 0 or (idx + 1) == len(page_tasks):
+            try:
+                pairs = future.result()
+                all_pairs.extend(pairs)
+            except Exception as e:
+                pass
+
+            if (idx + 1) % 20 == 0 or (idx + 1) == len(page_tasks):
                 print(f"  Processed [{idx+1:>4}/{len(page_tasks)}] pages... Collected {len(all_pairs)} parallel pairs")
+                # Progressively save to CSV so results update live on disk!
+                df_temp = pd.DataFrame(all_pairs)
+                os.makedirs(os.path.dirname(OUTPUT_CSV), exist_ok=True)
+                df_temp.to_csv(OUTPUT_CSV, index=False, encoding="utf-8-sig")
 
     df = pd.DataFrame(all_pairs)
     print(f"\nTotal Extracted Clean OCR Pairs: {len(df):,}")

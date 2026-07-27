@@ -3,9 +3,8 @@ import torch
 # Configuration hyperparameters for the NMT model
 
 # ── Data version ──────────────────────────────────────────────────────────────
-# Set to "v2" to use the expanded corpus (232,914 pairs, data/processed/v2/).
-# Set to ""   to use the original corpus  (229,472 pairs, data/processed/).
-DATA_VERSION = "v2"
+# Set to "v3" to use the expanded corpus (237,130 pairs, data/processed/v3/).
+DATA_VERSION = "v3"
 
 # Tokenization
 VOCAB_SIZE = 24000

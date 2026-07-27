@@ -6,11 +6,12 @@ This document is written for an AI agent to understand the full state of this pr
 
 ## 1. What Is Being Built
 
-A **Neural Machine Translation (NMT) system** that translates **Amharic → English** built entirely from scratch in PyTorch. No pretrained models, no fine-tuning. A standard Transformer-Base architecture trained on a curated parallel corpus of ~230,000 Amharic-English sentence pairs.
+A **Neural Machine Translation (NMT) system** that translates **Amharic → English** built entirely from scratch in PyTorch. Pre-LN Transformer architecture (81.0M parameters) trained on a curated parallel corpus of **237,130 Amharic-English sentence pairs** (dataset `v3`).
 
 The final deliverable is:
-1. A trained model checkpoint (`checkpoints/best_model.pt`)
-2. A FastAPI REST endpoint that accepts Amharic text and returns an English translation
+1. A fine-tuned model checkpoint (`checkpoints/best_model.pt`, Epoch 42, **Val Loss: 2.0596**, **Val PPL: 7.84**)
+2. An averaged ensemble model (`checkpoints/best_model_averaged.pt`)
+3. A FastAPI REST endpoint + clean web UI that accepts Amharic text and returns an English translation
 
 ---
 

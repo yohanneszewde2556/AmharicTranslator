@@ -26,5 +26,5 @@ BATCH_SIZE = 64
 LEARNING_RATE = 1.0       # Used as base for Noam scheduler — do not change
 WEIGHT_DECAY = 0.001
 WARMUP_STEPS = 4000
-NUM_EPOCHS = 40
+NUM_EPOCHS = 55
 MAX_LENGTH = 128

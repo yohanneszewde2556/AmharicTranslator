@@ -87,9 +87,10 @@ def greedy_decode(model: Seq2SeqTransformer,
         tgt_mask = generate_square_subsequent_mask(ys.shape[1]).to(device)
         out      = model.decode(ys, memory, tgt_mask)  # (1, tgt_len, d_model)
 
-        # Project to vocabulary and pick the highest probability token
-        prob     = model.generator(out[:, -1, :])      # (1, vocab_size)
-        next_tok = prob.argmax(dim=-1).item()
+        # Project to vocabulary and pick the highest probability token (suppress UNK token 1)
+        prob       = model.generator(out[:, -1, :])    # (1, vocab_size)
+        prob[:, 1] = -1e9                              # Mask UNK token
+        next_tok   = prob.argmax(dim=-1).item()
 
         ys = torch.cat([ys, torch.tensor([[next_tok]], device=device)], dim=1)
 
@@ -156,6 +157,7 @@ def beam_search_decode(model: Seq2SeqTransformer,
             out      = model.decode(ys, mem, tgt_mask)       # (1, len, d_model)
             logits   = model.generator(out[:, -1, :])        # (1, vocab_size)
             log_prob = torch.log_softmax(logits, dim=-1)     # (1, vocab_size)
+            log_prob[0, 1] = -1e9                            # Suppress UNK token 1
 
             # Get top beam_width candidate next tokens
             topk_log_probs, topk_ids = log_prob[0].topk(beam_width)
@@ -206,6 +208,7 @@ def translate(text: str,
     End-to-end translation: Amharic string → English string.
     Normalizes homophones, isolates punctuation, and handles trailing punctuation invariance.
     """
+    import re
     model.eval()
     with torch.no_grad():
         # Pre-process: normalize homophones, isolate punctuation & auto-complete interrogatives
@@ -219,8 +222,20 @@ def translate(text: str,
         else:
             out_ids = greedy_decode(model, src, max_len, device)
 
+        # Filter out UNK_IDX (1) from out_ids if present
+        clean_ids = [idx for idx in out_ids.tolist() if idx != 1]
+
         # Decode token IDs back to string
-        translation = sp.decode(out_ids.tolist())
+        translation = sp.decode(clean_ids)
+
+        # Post-process cleanup: strip stray '⁇' or '??' symbols and format
+        translation = translation.replace("⁇", "").replace("??", "").strip()
+        translation = re.sub(r'\s+', ' ', translation)
+        translation = re.sub(r'\s+([.,?!])', r'\1', translation)
+
+        # Capitalize sentence start
+        if translation and len(translation) > 0:
+            translation = translation[0].upper() + translation[1:]
 
     return translation
 

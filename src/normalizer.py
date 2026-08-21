@@ -28,7 +28,13 @@ def normalize_amharic_text(text: str) -> str:
     if not text or not isinstance(text, str):
         return ""
 
-    # 1. Homophone character standardization
+    # 1. Punctuation & double-colon standardization
+    # Convert ASCII double-colon :: to Amharic double-colon/full stop ።
+    text = re.sub(r'::+', ' ። ', text)
+    # Isolate Amharic punctuation marks so attached punctuation does not cause <unk>
+    text = re.sub(r'([።፡?!,])', r' \1 ', text)
+
+    # 2. Homophone character standardization
     # ሐ, ኀ -> ሀ
     text = re.sub(r'[ሐኀ]', 'ሀ', text)
     text = re.sub(r'[ሑኁ]', 'ሁ', text)
